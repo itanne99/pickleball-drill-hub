@@ -4,7 +4,7 @@ export default function ToolCard({ title, description, icon, href }) {
   return (
     <Link href={href} className="block">
       <article className="card flex items-center gap-4 min-h-[120px] active:bg-surface-elevated transition-colors">
-        <div className="flex-shrink-0 w-12 h-12 flex items-center justify rounded-lg bg-accent-subtle text-accent">
+        <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center rounded-lg bg-accent-subtle text-accent">
           {icon}
         </div>
         <div className="flex-1 min-w-0">
