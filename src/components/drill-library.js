@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import drills from '../data/drills.json';
+import WorkoutRunner from './workout-runner';
 
 const CATEGORIES = ['all', 'volleys', 'dinks', 'serves', 'groundstrokes', 'footwork'];
 const DIFFICULTIES = ['all', 'beginner', 'intermediate', 'advanced'];
@@ -49,6 +50,7 @@ export default function DrillLibrary() {
   const [category, setCategory] = useState('all');
   const [difficulty, setDifficulty] = useState('all');
   const [workout, setWorkout] = useState([]);
+  const [isRunningWorkout, setIsRunningWorkout] = useState(false);
 
   const filteredDrills = useMemo(() => {
     return drills.filter((drill) => {
@@ -133,22 +135,32 @@ export default function DrillLibrary() {
               </div>
             ))}
           </div>
+          <button
+            onClick={() => setIsRunningWorkout(true)}
+            className="btn-primary w-full mt-3"
+          >
+            Start Workout ({workout.length} drills)
+          </button>
         </div>
       )}
 
-      <div className="space-y-4">
-        {filteredDrills.map((drill) => (
-          <DrillCard
-            key={drill.id}
-            drill={drill}
-            onAddToWorkout={addToWorkout}
-            isInWorkout={workout.some((d) => d.id === drill.id)}
-          />
-        ))}
-        {filteredDrills.length === 0 && (
-          <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
-        )}
-      </div>
+      {isRunningWorkout ? (
+        <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
+      ) : (
+        <div className="space-y-4">
+          {filteredDrills.map((drill) => (
+            <DrillCard
+              key={drill.id}
+              drill={drill}
+              onAddToWorkout={addToWorkout}
+              isInWorkout={workout.some((d) => d.id === drill.id)}
+            />
+          ))}
+          {filteredDrills.length === 0 && (
+            <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
