@@ -1,0 +1,141 @@
+import { useState, useMemo } from 'react';
+import drills from '../data/drills.json';
+
+const CATEGORIES = ['all', 'volleys', 'dinks', 'serves', 'groundstrokes', 'footwork'];
+const DIFFICULTIES = ['all', 'beginner', 'intermediate', 'advanced'];
+
+function formatDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  return `${mins}m`;
+}
+
+function DrillCard({ drill, onAddToWorkout }) {
+  const difficultyColors = {
+    beginner: 'text-success',
+    intermediate: 'text-warning',
+    advanced: 'text-error',
+  };
+
+  return (
+    <article className="card space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <h3 className="text-lg font-semibold text-text-primary">{drill.name}</h3>
+        <span className={`text-xs font-medium uppercase tracking-wide ${difficultyColors[drill.difficulty]}`}>
+          {drill.difficulty}
+        </span>
+      </div>
+      <p className="text-sm text-text-secondary">{drill.description}</p>
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-text-tertiary">
+          {formatDuration(drill.duration)} • {drill.steps?.length || 0} steps
+        </span>
+        <button
+          onClick={() => onAddToWorkout(drill)}
+          className="text-sm font-medium text-accent hover:text-accent-hover transition-colors"
+        >
+          Add to Workout
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export default function DrillLibrary() {
+  const [category, setCategory] = useState('all');
+  const [difficulty, setDifficulty] = useState('all');
+  const [workout, setWorkout] = useState([]);
+
+  const filteredDrills = useMemo(() => {
+    return drills.filter((drill) => {
+      const matchCategory = category === 'all' || drill.category === category;
+      const matchDifficulty = difficulty === 'all' || drill.difficulty === difficulty;
+      return matchCategory && matchDifficulty;
+    });
+  }, [category, difficulty]);
+
+  const addToWorkout = (drill) => {
+    setWorkout((previous) => [...previous, drill]);
+  };
+
+  const removeFromWorkout = (index) => {
+    setWorkout((previous) => previous.filter((_, index_) => index_ !== index));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-text-secondary mb-2">
+            Category
+          </label>
+          <div className="flex gap-2 flex-wrap">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
+                  category === cat
+                    ? 'bg-accent text-white'
+                    : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-text-secondary mb-2">
+            Difficulty
+          </label>
+          <div className="flex gap-2 flex-wrap">
+            {DIFFICULTIES.map((diff) => (
+              <button
+                key={diff}
+                onClick={() => setDifficulty(diff)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
+                  difficulty === diff
+                    ? 'bg-accent text-white'
+                    : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
+                }`}
+              >
+                {diff}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {workout.length > 0 && (
+        <div className="card bg-surface-elevated">
+          <h3 className="text-sm font-medium text-text-primary mb-3">
+            Workout ({workout.length} drills)
+          </h3>
+          <div className="space-y-2">
+            {workout.map((drill, index) => (
+              <div key={index} className="flex items-center justify-between text-sm">
+                <span className="text-text-secondary">{drill.name}</span>
+                <button
+                  onClick={() => removeFromWorkout(index)}
+                  className="text-error hover:text-error/80 transition-colors"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {filteredDrills.map((drill) => (
+          <DrillCard key={drill.id} drill={drill} onAddToWorkout={addToWorkout} />
+        ))}
+        {filteredDrills.length === 0 && (
+          <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
+        )}
+      </div>
+    </div>
+  );
+}
