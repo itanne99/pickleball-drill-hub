@@ -43,7 +43,7 @@ const tools = [
 export default function Home() {
   return (
     <Layout title="DrillCourt" showBack={false}>
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tools.map((tool) => (
           <ToolCard key={tool.href} {...tool} />
         ))}
