@@ -1,5 +1,5 @@
-import Layout from '../components/Layout';
-import ToolCard from '../components/ToolCard';
+import Layout from '../components/layout';
+import ToolCard from '../components/tool-card';
 
 const tools = [
   {

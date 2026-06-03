@@ -28,17 +28,17 @@ function PlayerScore({ name, score, onIncrement, onDecrement }) {
 }
 
 function loadState() {
-  if (typeof window === 'undefined') return null;
+  if (globalThis.window === undefined) return;
   try {
     const saved = localStorage.getItem('drillcourt-score');
-    return saved ? JSON.parse(saved) : null;
+    return saved ? JSON.parse(saved) : undefined;
   } catch {
-    return null;
+    return;
   }
 }
 
 function saveState(state) {
-  if (typeof window === 'undefined') return;
+  if (globalThis.window === undefined) return;
   try {
     localStorage.setItem('drillcourt-score', JSON.stringify(state));
   } catch {
@@ -47,20 +47,11 @@ function saveState(state) {
 }
 
 export default function ScoreKeeper() {
-  const [score1, setScore1] = useState(0);
-  const [score2, setScore2] = useState(0);
-  const [game, setGame] = useState(1);
-  const [setNumber, setSetNumber] = useState(1);
-
-  useEffect(() => {
-    const saved = loadState();
-    if (saved) {
-      setScore1(saved.score1 ?? 0);
-      setScore2(saved.score2 ?? 0);
-      setGame(saved.game ?? 1);
-      setSetNumber(saved.setNumber ?? 1);
-    }
-  }, []);
+  const saved = globalThis.window ? loadState() : undefined;
+  const [score1, setScore1] = useState(saved?.score1 ?? 0);
+  const [score2, setScore2] = useState(saved?.score2 ?? 0);
+  const [game, setGame] = useState(saved?.game ?? 1);
+  const [setNumber, setSetNumber] = useState(saved?.setNumber ?? 1);
 
   useEffect(() => {
     saveState({ score1, score2, game, setNumber });

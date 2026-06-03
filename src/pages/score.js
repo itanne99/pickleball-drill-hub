@@ -1,4 +1,4 @@
-import Layout from '../components/Layout';
+import Layout from '../components/layout';
 import ScoreKeeper from '../components/score-keeper';
 
 export default function ScorePage() {

@@ -39,3 +39,33 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.gitnexus
+
+# opencode
+opencode.jsonc.tui-migration.bak
+skills-lock.json
+.sisyphus
+
+# devcontainer
+.devcontainer/devcontainer-lock.json
+
+# backup files
+*.bak
+*.backup
+*.tmp
+
+# IDE
+.vscode/settings.json
+.vscode/*.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Added by ggshield
+.cache_ggshield
+

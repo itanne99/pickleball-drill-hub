@@ -10,7 +10,7 @@ function formatTime(seconds) {
 export default function WorkoutRunner({ workout, onExit }) {
   const [currentDrillIndex, setCurrentDrillIndex] = useState(0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(undefined);
+  const [timeLeft, setTimeLeft] = useState();
   const [isRunning, setIsRunning] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const timerReference = useRef(null);

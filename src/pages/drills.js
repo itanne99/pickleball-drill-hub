@@ -1,4 +1,4 @@
-import Layout from '../components/Layout';
+import Layout from '../components/layout';
 import DrillLibrary from '../components/drill-library';
 
 export default function DrillsPage() {
