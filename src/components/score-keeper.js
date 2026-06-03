@@ -3,12 +3,17 @@ import { useState, useEffect } from 'react';
 const SCORING_TYPES = ['simple', 'rally', 'traditional'];
 const TARGET_SCORES = [11, 15, 21];
 
-function TeamScore({ name, score, onIncrement, onDecrement, isServing }) {
+function TeamScore({ name, score, onIncrement, onDecrement, isServing, showServeToggle, onToggleServe }) {
   return (
     <div className="flex flex-col items-center gap-4 flex-1">
       <div className="flex items-center gap-2">
-        {isServing && (
-          <span className="w-3 h-3 rounded-full bg-accent" aria-label="Serving" />
+        {showServeToggle && (
+          <button
+            onClick={onToggleServe}
+            className={`w-3 h-3 rounded-full transition-colors duration-150 ${isServing ? 'bg-accent' : 'bg-border hover:bg-text-tertiary'}`}
+            aria-label={isServing ? `${name} is serving. Tap to switch serve.` : `Tap to give serve to ${name}`}
+            title={isServing ? 'Serving - tap to switch' : 'Tap to give serve'}
+          />
         )}
         <h3 className="text-lg font-medium text-text-secondary">{name}</h3>
       </div>
@@ -310,6 +315,8 @@ export default function ScoreKeeper() {
           onIncrement={() => handleIncrement(1)}
           onDecrement={() => decrementScore(1)}
           isServing={isServing(1)}
+          showServeToggle={scoringType === 'traditional'}
+          onToggleServe={() => setServingTeam(isServing(1) ? 2 : 1)}
         />
         <TeamScore
           name="Team 2"
@@ -317,6 +324,8 @@ export default function ScoreKeeper() {
           onIncrement={() => handleIncrement(2)}
           onDecrement={() => decrementScore(2)}
           isServing={isServing(2)}
+          showServeToggle={scoringType === 'traditional'}
+          onToggleServe={() => setServingTeam(isServing(2) ? 1 : 2)}
         />
       </div>
 
