@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function PlayerScore({ name, score, onIncrement, onDecrement }) {
   return (
@@ -10,14 +10,14 @@ function PlayerScore({ name, score, onIncrement, onDecrement }) {
       <div className="flex gap-3">
         <button
           onClick={onDecrement}
-          className="w-16 h-16 rounded-xl bg-surface border border-border text-text-primary text-2xl font-bold hover:bg-surface-elevated active:scale-95 transition-all"
+          className="w-16 h-16 rounded-xl bg-surface border border-border text-text-primary text-2xl font-bold hover:bg-surface-elevated active:scale-95 transition-transform duration-150"
           aria-label={`Decrease ${name} score`}
         >
           -1
         </button>
         <button
           onClick={onIncrement}
-          className="w-16 h-16 rounded-xl bg-accent text-white text-2xl font-bold hover:bg-accent-hover active:scale-95 transition-all"
+          className="w-16 h-16 rounded-xl bg-accent text-white text-2xl font-bold hover:bg-accent-hover active:scale-95 transition-transform duration-150"
           aria-label={`Increase ${name} score`}
         >
           +1
@@ -27,11 +27,44 @@ function PlayerScore({ name, score, onIncrement, onDecrement }) {
   );
 }
 
+function loadState() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = localStorage.getItem('drillcourt-score');
+    return saved ? JSON.parse(saved) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveState(state) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('drillcourt-score', JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export default function ScoreKeeper() {
   const [score1, setScore1] = useState(0);
   const [score2, setScore2] = useState(0);
   const [game, setGame] = useState(1);
   const [setNumber, setSetNumber] = useState(1);
+
+  useEffect(() => {
+    const saved = loadState();
+    if (saved) {
+      setScore1(saved.score1 ?? 0);
+      setScore2(saved.score2 ?? 0);
+      setGame(saved.game ?? 1);
+      setSetNumber(saved.setNumber ?? 1);
+    }
+  }, []);
+
+  useEffect(() => {
+    saveState({ score1, score2, game, setNumber });
+  }, [score1, score2, game, setNumber]);
 
   const resetScores = () => {
     setScore1(0);
