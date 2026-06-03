@@ -23,56 +23,56 @@ const formatTime = (seconds) => {
 export default function DirectionTimer() {
   const [duration, setDuration] = useState(120);
   const [intervalMs, setIntervalMs] = useState(2000);
-  const [timeLeft, setTimeLeft] = useState();
-  const [direction, setDirection] = useState();
-  const isRunningReference = useRef(false);
-  const timerReference = useRef(null);
-  const countdownReference = useRef(null);
+  const [timeLeft, setTimeLeft] = useState(null);
+  const [direction, setDirection] = useState(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const timerRef = useRef(null);
+  const countdownRef = useRef(null);
+
+  const randomDirection = useCallback(() => {
+    return Math.random() < 0.5 ? 'L' : 'R';
+  }, []);
 
   const start = useCallback(() => {
     setTimeLeft(duration);
-    setDirection(Math.random() < 0.5 ? 'L' : 'R');
-    isRunningReference.current = true;
-  }, [duration]);
+    setDirection(randomDirection());
+    setIsRunning(true);
+  }, [duration, randomDirection]);
 
   const stop = useCallback(() => {
-    isRunningReference.current = false;
-    clearInterval(timerReference.current);
-    clearInterval(countdownReference.current);
-    setTimeLeft(undefined);
-    setDirection(undefined);
+    clearInterval(timerRef.current);
+    clearInterval(countdownRef.current);
+    setIsRunning(false);
+    setTimeLeft(null);
+    setDirection(null);
   }, []);
 
   useEffect(() => {
-    if (timeLeft === undefined) return;
+    if (!isRunning) return;
 
-    timerReference.current = setInterval(() => {
-      setDirection(Math.random() < 0.5 ? 'L' : 'R');
+    timerRef.current = setInterval(() => {
+      setDirection(randomDirection());
     }, intervalMs);
 
-    countdownReference.current = setInterval(() => {
-      setTimeLeft((previous) => {
-        if (previous === undefined || previous <= 1) {
-          isRunningReference.current = false;
-          clearInterval(timerReference.current);
-          clearInterval(countdownReference.current);
-          return;
+    countdownRef.current = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          stop();
+          return 0;
         }
-        return previous - 1;
+        return prev - 1;
       });
     }, 1000);
 
     return () => {
-      clearInterval(timerReference.current);
-      clearInterval(countdownReference.current);
+      clearInterval(timerRef.current);
+      clearInterval(countdownRef.current);
     };
-  }, [timeLeft, intervalMs]);
-
-  const isRunning = timeLeft !== undefined;
+  }, [isRunning, intervalMs, randomDirection, stop]);
 
   if (isRunning) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)]">
+      <div className="flex flex-col items-center justify-center min-h-[100dvh]">
         <div className="text-7xl sm:text-8xl font-bold text-accent mb-8 select-none">
           {direction}
         </div>
