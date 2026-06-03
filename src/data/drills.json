@@ -1,0 +1,79 @@
+[
+  {
+    "id": "forehand-volley-basics",
+    "name": "Forehand Volley Basics",
+    "description": "Practice forehand volleys from the kitchen line. Focus on compact swing and paddle face control.",
+    "category": "volleys",
+    "difficulty": "beginner",
+    "duration": 300,
+    "steps": [
+      { "name": "Warm-up", "duration": 60, "description": "Light volleys, focus on paddle position" },
+      { "name": "Block Volleys", "duration": 120, "description": "Block incoming shots, minimal backswing" },
+      { "name": "Punch Volleys", "duration": 120, "description": "Add forward punch motion for depth" }
+    ]
+  },
+  {
+    "id": "backhand-volley-basics",
+    "name": "Backhand Volley Basics",
+    "description": "Practice backhand volleys. Keep elbow in, use continental grip.",
+    "category": "volleys",
+    "difficulty": "beginner",
+    "duration": 300,
+    "steps": [
+      { "name": "Grip Check", "duration": 30, "description": "Verify continental grip" },
+      { "name": "Block Volleys", "duration": 120, "description": "Block with backhand, compact motion" },
+      { "name": "Punch Volleys", "duration": 150, "description": "Add forward punch for pace" }
+    ]
+  },
+  {
+    "id": "dink-rally",
+    "name": "Dink Rally",
+    "description": "Cross-court dinking practice. Focus on soft hands and consistent arc.",
+    "category": "dinks",
+    "difficulty": "intermediate",
+    "duration": 600,
+    "steps": [
+      { "name": "Forehand Dinks", "duration": 180, "description": "Cross-court forehand dinks only" },
+      { "name": "Backhand Dinks", "duration": 180, "description": "Cross-court backhand dinks only" },
+      { "name": "Random Dinks", "duration": 240, "description": "Mix forehand and backhand" }
+    ]
+  },
+  {
+    "id": "serve-practice",
+    "name": "Serve Practice",
+    "description": "Deep serve practice targeting back third of court.",
+    "category": "serves",
+    "difficulty": "beginner",
+    "duration": 300,
+    "steps": [
+      { "name": "Form Practice", "duration": 60, "description": "Slow motion serves, focus on technique" },
+      { "name": "Target Practice", "duration": 240, "description": "Aim for back third of service box" }
+    ]
+  },
+  {
+    "id": "third-shot-drop",
+    "name": "Third Shot Drop",
+    "description": "Practice third shot drops from baseline to kitchen.",
+    "category": "groundstrokes",
+    "difficulty": "advanced",
+    "duration": 600,
+    "steps": [
+      { "name": "Shadow Swings", "duration": 60, "description": "Practice motion without ball" },
+      { "name": "Drop Practice", "duration": 300, "description": "Hit drops, focus on arc and landing" },
+      { "name": "Live Rally", "duration": 240, "description": "Serve + third shot drop + rally" }
+    ]
+  },
+  {
+    "id": "footwork-drills",
+    "name": "Footwork & Positioning",
+    "description": "Lateral movement and split-step timing.",
+    "category": "footwork",
+    "difficulty": "intermediate",
+    "duration": 300,
+    "steps": [
+      { "name": "Split-Step Practice", "duration": 60, "description": "Time split-step with opponent contact" },
+      { "name": "Lateral Shuffles", "duration": 120, "description": "Side-to-side movement along kitchen" },
+      { "name": "Forward-Back", "duration": 120, "description": "Baseline to kitchen transitions" }
+    ]
+  }
+]
