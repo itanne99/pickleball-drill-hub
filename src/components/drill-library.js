@@ -159,8 +159,8 @@ export default function DrillLibrary() {
       </div>
 
       {isRunningWorkout && (
-        <div className="fixed inset-0 z-50 bg-background overflow-y-auto">
-          <div className="px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="card w-full max-w-lg max-h-[80vh] overflow-y-auto">
             <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
           </div>
         </div>
