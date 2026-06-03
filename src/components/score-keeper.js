@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Modal from './modal';
 
 const SCORING_TYPES = ['simple', 'rally', 'traditional'];
 const TARGET_SCORES = [11, 15, 21];
@@ -40,29 +41,27 @@ function TeamScore({ name, score, onIncrement, onDecrement, isServing, showServe
   );
 }
 
-function ConfirmDialog({ title, message, onConfirm, onCancel, confirmLabel = 'Confirm' }) {
+function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel, confirmLabel = 'Confirm' }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="card w-full max-w-sm space-y-4">
-        <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
-        <p className="text-sm text-text-secondary">{message}</p>
-        <div className="flex gap-3">
-          <button onClick={onCancel} className="btn-secondary flex-1">
-            Cancel
-          </button>
-          <button onClick={onConfirm} className="btn-secondary flex-1 text-error">
-            {confirmLabel}
-          </button>
-        </div>
+    <Modal isOpen={isOpen} onClose={onCancel} size="sm" showCloseButton={false} closeOnBackdrop={false}>
+      <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
+      <p className="text-sm text-text-secondary">{message}</p>
+      <div className="flex gap-3">
+        <button onClick={onCancel} className="btn-secondary flex-1">
+          Cancel
+        </button>
+        <button onClick={onConfirm} className="btn-secondary flex-1 text-error">
+          {confirmLabel}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
-function GameOverOverlay({ winner, onConfirm, onCancel }) {
+function GameOverOverlay({ isOpen, winner, onConfirm, onCancel }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="card w-full max-w-sm space-y-4 text-center">
+    <Modal isOpen={isOpen} onClose={onCancel} size="sm" showCloseButton={false} closeOnBackdrop={false}>
+      <div className="text-center space-y-4">
         <h3 className="text-2xl font-bold text-success">{winner}</h3>
         <p className="text-text-secondary">Start the next game?</p>
         <div className="flex gap-3">
@@ -74,21 +73,21 @@ function GameOverOverlay({ winner, onConfirm, onCancel }) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 
-function MatchOverOverlay({ winner, onConfirm }) {
+function MatchOverOverlay({ isOpen, winner, onConfirm }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="card w-full max-w-sm space-y-4 text-center">
+    <Modal isOpen={isOpen} onClose={onConfirm} size="sm" showCloseButton={false} closeOnBackdrop={false}>
+      <div className="text-center space-y-4">
         <h3 className="text-2xl font-bold text-success">{winner}</h3>
         <p className="text-text-secondary">Start a new match?</p>
         <button onClick={onConfirm} className="btn-primary w-full">
           New Match
         </button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -350,30 +349,27 @@ export default function ScoreKeeper() {
         </button>
       </div>
 
-      {confirmAction && (
-        <ConfirmDialog
-          title={getConfirmTitle()}
-          message={getConfirmMessage()}
-          onConfirm={getConfirmHandler()}
-          onCancel={() => setConfirmAction(undefined)}
-          confirmLabel={getConfirmLabel()}
-        />
-      )}
+      <ConfirmDialog
+        isOpen={!!confirmAction}
+        title={getConfirmTitle()}
+        message={getConfirmMessage()}
+        onConfirm={getConfirmHandler()}
+        onCancel={() => setConfirmAction(undefined)}
+        confirmLabel={getConfirmLabel()}
+      />
 
-      {gameOverWinner && (
-        <GameOverOverlay
-          winner={`${gameOverWinner} wins Game ${game}!`}
-          onConfirm={handleNextGame}
-          onCancel={() => setGameOverWinner(undefined)}
-        />
-      )}
+      <GameOverOverlay
+        isOpen={!!gameOverWinner}
+        winner={`${gameOverWinner} wins Game ${game}!`}
+        onConfirm={handleNextGame}
+        onCancel={() => setGameOverWinner(undefined)}
+      />
 
-      {matchOverWinner && (
-        <MatchOverOverlay
-          winner={`${matchOverWinner} wins the match!`}
-          onConfirm={handleNewMatch}
-        />
-      )}
+      <MatchOverOverlay
+        isOpen={!!matchOverWinner}
+        winner={`${matchOverWinner} wins the match!`}
+        onConfirm={handleNewMatch}
+      />
     </div>
   );
 }

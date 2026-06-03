@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import drills from '../data/drills.json';
 import WorkoutRunner from './workout-runner';
+import Modal from './modal';
 
 const CATEGORIES = ['all', 'volleys', 'dinks', 'serves', 'groundstrokes', 'footwork'];
 const DIFFICULTIES = ['all', 'beginner', 'intermediate', 'advanced'];
@@ -158,13 +159,17 @@ export default function DrillLibrary() {
         )}
       </div>
 
-      {isRunningWorkout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="card w-full max-w-lg max-h-[80vh] overflow-y-auto">
-            <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
-          </div>
+      <Modal
+        isOpen={isRunningWorkout}
+        onClose={() => setIsRunningWorkout(false)}
+        size="lg"
+        title="Workout"
+        closeOnBackdrop={false}
+      >
+        <div className="max-h-[60vh] overflow-y-auto">
+          <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
         </div>
-      )}
+      </Modal>
     </div>
   );
 }
