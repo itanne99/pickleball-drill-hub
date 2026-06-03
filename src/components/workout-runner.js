@@ -10,9 +10,11 @@ function formatTime(seconds) {
 export default function WorkoutRunner({ workout, onExit }) {
   const [currentDrillIndex, setCurrentDrillIndex] = useState(0);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [timeLeft, setTimeLeft] = useState();
+  const [timeLeft, setTimeLeft] = useState(undefined);
   const [isRunning, setIsRunning] = useState(false);
-  const timerReference = useRef(undefined);
+  const [isComplete, setIsComplete] = useState(false);
+  const timerReference = useRef(null);
+  const hasInitialized = useRef(false);
 
   const currentDrill = workout[currentDrillIndex];
   const currentStep = currentDrill?.steps?.[currentStepIndex];
@@ -20,21 +22,26 @@ export default function WorkoutRunner({ workout, onExit }) {
   useEffect(() => {
     if (!isRunning || !currentStep) return;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTimeLeft(currentStep.duration);
+    if (!hasInitialized.current) {
+      setTimeLeft(currentStep.duration);
+      hasInitialized.current = true;
+    }
 
     timerReference.current = setInterval(() => {
       setTimeLeft((previous) => {
         if (previous <= 1) {
           if (currentStepIndex < currentDrill.steps.length - 1) {
             setCurrentStepIndex((index) => index + 1);
+            hasInitialized.current = false;
             return currentDrill.steps[currentStepIndex + 1].duration;
           } else if (currentDrillIndex < workout.length - 1) {
             setCurrentDrillIndex((index) => index + 1);
             setCurrentStepIndex(0);
+            hasInitialized.current = false;
             return workout[currentDrillIndex + 1].steps[0].duration;
           } else {
             setIsRunning(false);
+            setIsComplete(true);
             return 0;
           }
         }
@@ -43,12 +50,12 @@ export default function WorkoutRunner({ workout, onExit }) {
     }, 1000);
 
     return () => clearInterval(timerReference.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, currentDrillIndex, currentStepIndex, currentDrill, workout]);
 
   const start = () => setIsRunning(true);
   const pause = () => setIsRunning(false);
   const skip = () => {
+    hasInitialized.current = false;
     if (currentStepIndex < currentDrill.steps.length - 1) {
       setCurrentStepIndex((index) => index + 1);
     } else if (currentDrillIndex < workout.length - 1) {
@@ -56,6 +63,7 @@ export default function WorkoutRunner({ workout, onExit }) {
       setCurrentStepIndex(0);
     } else {
       setIsRunning(false);
+      setIsComplete(true);
     }
   };
 
@@ -67,6 +75,20 @@ export default function WorkoutRunner({ workout, onExit }) {
     return (
       <div className="text-center py-12">
         <p className="text-text-secondary mb-4">No drills in workout</p>
+        <button onClick={onExit} className="btn-primary">
+          Back to Library
+        </button>
+      </div>
+    );
+  }
+
+  if (isComplete) {
+    return (
+      <div className="text-center space-y-6 py-12">
+        <h2 className="text-3xl font-bold text-success">Workout Complete!</h2>
+        <p className="text-text-secondary">
+          Great job finishing {workout.length} drills
+        </p>
         <button onClick={onExit} className="btn-primary">
           Back to Library
         </button>
@@ -86,7 +108,7 @@ export default function WorkoutRunner({ workout, onExit }) {
           </p>
         </div>
         <div className="space-y-3">
-          {workout.map((drill, index) => (
+          {workout.map((drill) => (
             <div key={drill.id} className="card">
               <p className="font-medium text-text-primary">{drill.name}</p>
               <p className="text-sm text-text-secondary">{drill.description}</p>
@@ -127,7 +149,7 @@ export default function WorkoutRunner({ workout, onExit }) {
           </div>
           <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
             <div
-              className="bg-accent h-full transition-all duration-1000 ease-linear"
+              className="bg-accent h-full transition-transform duration-1000 ease-linear"
               style={{ width: `${progress}%` }}
             />
           </div>
