@@ -9,7 +9,7 @@ function formatDuration(seconds) {
   return `${mins}m`;
 }
 
-function DrillCard({ drill, onAddToWorkout }) {
+function DrillCard({ drill, onAddToWorkout, isInWorkout }) {
   const difficultyColors = {
     beginner: 'text-success',
     intermediate: 'text-warning',
@@ -31,9 +31,14 @@ function DrillCard({ drill, onAddToWorkout }) {
         </span>
         <button
           onClick={() => onAddToWorkout(drill)}
-          className="text-sm font-medium text-accent hover:text-accent-hover transition-colors"
+          disabled={isInWorkout}
+          className={`text-sm font-medium transition-colors ${
+            isInWorkout
+              ? 'text-text-tertiary cursor-not-allowed'
+              : 'text-accent hover:text-accent-hover'
+          }`}
         >
-          Add to Workout
+          {isInWorkout ? 'Added' : 'Add to Workout'}
         </button>
       </div>
     </article>
@@ -54,11 +59,14 @@ export default function DrillLibrary() {
   }, [category, difficulty]);
 
   const addToWorkout = (drill) => {
-    setWorkout((previous) => [...previous, drill]);
+    setWorkout((previous) => {
+      if (previous.some((d) => d.id === drill.id)) return previous;
+      return [...previous, drill];
+    });
   };
 
-  const removeFromWorkout = (index) => {
-    setWorkout((previous) => previous.filter((_, index_) => index_ !== index));
+  const removeFromWorkout = (drillId) => {
+    setWorkout((previous) => previous.filter((d) => d.id !== drillId));
   };
 
   return (
@@ -113,11 +121,11 @@ export default function DrillLibrary() {
             Workout ({workout.length} drills)
           </h3>
           <div className="space-y-2">
-            {workout.map((drill, index) => (
-              <div key={index} className="flex items-center justify-between text-sm">
+            {workout.map((drill) => (
+              <div key={drill.id} className="flex items-center justify-between text-sm">
                 <span className="text-text-secondary">{drill.name}</span>
                 <button
-                  onClick={() => removeFromWorkout(index)}
+                  onClick={() => removeFromWorkout(drill.id)}
                   className="text-error hover:text-error/80 transition-colors"
                 >
                   Remove
@@ -130,7 +138,12 @@ export default function DrillLibrary() {
 
       <div className="space-y-4">
         {filteredDrills.map((drill) => (
-          <DrillCard key={drill.id} drill={drill} onAddToWorkout={addToWorkout} />
+          <DrillCard
+            key={drill.id}
+            drill={drill}
+            onAddToWorkout={addToWorkout}
+            isInWorkout={workout.some((d) => d.id === drill.id)}
+          />
         ))}
         {filteredDrills.length === 0 && (
           <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
