@@ -144,21 +144,25 @@ export default function DrillLibrary() {
         </div>
       )}
 
-      {isRunningWorkout ? (
-        <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
-      ) : (
-        <div className="space-y-4">
-          {filteredDrills.map((drill) => (
-            <DrillCard
-              key={drill.id}
-              drill={drill}
-              onAddToWorkout={addToWorkout}
-              isInWorkout={workout.some((d) => d.id === drill.id)}
-            />
-          ))}
-          {filteredDrills.length === 0 && (
-            <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
-          )}
+      <div className="space-y-4">
+        {filteredDrills.map((drill) => (
+          <DrillCard
+            key={drill.id}
+            drill={drill}
+            onAddToWorkout={addToWorkout}
+            isInWorkout={workout.some((d) => d.id === drill.id)}
+          />
+        ))}
+        {filteredDrills.length === 0 && (
+          <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
+        )}
+      </div>
+
+      {isRunningWorkout && (
+        <div className="fixed inset-0 z-50 bg-background overflow-y-auto">
+          <div className="px-4 py-6">
+            <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
+          </div>
         </div>
       )}
     </div>
