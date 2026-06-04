@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { Icon } from '@/components/ui';
+import { ArrowLeft } from 'lucide-react';
 
 export default function Layout({ children, title, showBack = true }) {
   const router = useRouter();
@@ -15,19 +17,7 @@ export default function Layout({ children, title, showBack = true }) {
               className="p-2 -ml-2 text-text-secondary hover:text-text-primary transition-colors"
               aria-label="Back to dashboard"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              <Icon icon={ArrowLeft} size="lg" />
             </button>
           )}
           <h1 className="text-xl font-semibold tracking-tight">

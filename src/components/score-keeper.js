@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import Modal from './modal';
+import { Button, Modal, Select } from '@/components/ui';
 
 const SCORING_TYPES = ['simple', 'rally', 'traditional'];
 const TARGET_SCORES = [11, 15, 21];
@@ -41,56 +41,6 @@ function TeamScore({ name, score, onIncrement, onDecrement, isServing, showServe
   );
 }
 
-function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel, confirmLabel = 'Confirm' }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onCancel} size="sm" showCloseButton={false} closeOnBackdrop={false}>
-      <h3 className="text-lg font-semibold text-text-primary">{title}</h3>
-      <p className="text-sm text-text-secondary">{message}</p>
-      <div className="flex gap-3">
-        <button onClick={onCancel} className="btn-secondary flex-1">
-          Cancel
-        </button>
-        <button onClick={onConfirm} className="btn-secondary flex-1 text-error">
-          {confirmLabel}
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-function GameOverOverlay({ isOpen, winner, onConfirm, onCancel }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onCancel} size="sm" showCloseButton={false} closeOnBackdrop={false}>
-      <div className="text-center space-y-4">
-        <h3 className="text-2xl font-bold text-success">{winner}</h3>
-        <p className="text-text-secondary">Start the next game?</p>
-        <div className="flex gap-3">
-          <button onClick={onCancel} className="btn-secondary flex-1">
-            Stay
-          </button>
-          <button onClick={onConfirm} className="btn-primary flex-1">
-            Next Game
-          </button>
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function MatchOverOverlay({ isOpen, winner, onConfirm }) {
-  return (
-    <Modal isOpen={isOpen} onClose={onConfirm} size="sm" showCloseButton={false} closeOnBackdrop={false}>
-      <div className="text-center space-y-4">
-        <h3 className="text-2xl font-bold text-success">{winner}</h3>
-        <p className="text-text-secondary">Start a new match?</p>
-        <button onClick={onConfirm} className="btn-primary w-full">
-          New Match
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
 function loadState() {
   if (globalThis.window === undefined) return;
   try {
@@ -105,9 +55,7 @@ function saveState(state) {
   if (globalThis.window === undefined) return;
   try {
     localStorage.setItem('drillcourt-score', JSON.stringify(state));
-  } catch {
-    // Ignore storage errors
-  }
+  } catch {}
 }
 
 function checkGameOver(score1, score2, targetScore) {
@@ -263,36 +211,10 @@ export default function ScoreKeeper() {
     <div className="space-y-6">
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className="block text-xs font-medium text-text-secondary mb-1">
-            Scoring
-          </label>
-          <select
-            value={scoringType}
-            onChange={(event_) => handleScoringTypeChange(event_.target.value)}
-            className="w-full h-10 px-3 rounded-lg bg-surface border border-border text-text-primary text-sm"
-          >
-            {SCORING_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type.charAt(0).toUpperCase() + type.slice(1)}
-              </option>
-            ))}
-          </select>
+          <Select label="Scoring" value={scoringType} onChange={(value) => handleScoringTypeChange(value)} options={SCORING_TYPES} />
         </div>
         <div className="flex-1">
-          <label className="block text-xs font-medium text-text-secondary mb-1">
-            Target
-          </label>
-          <select
-            value={targetScore}
-            onChange={(event_) => handleTargetScoreChange(Number(event_.target.value))}
-            className="w-full h-10 px-3 rounded-lg bg-surface border border-border text-text-primary text-sm"
-          >
-            {TARGET_SCORES.map((score) => (
-              <option key={score} value={score}>
-                {score}
-              </option>
-            ))}
-          </select>
+          <Select label="Target" value={targetScore} onChange={(value) => handleTargetScoreChange(Number(value))} options={TARGET_SCORES.map(s => ({ label: String(s), value: s }))} />
         </div>
       </div>
 
@@ -329,47 +251,37 @@ export default function ScoreKeeper() {
       </div>
 
       <div className="space-y-3">
-        <button
-          onClick={() => setConfirmAction('reset')}
-          className="btn-secondary w-full"
-        >
-          Reset Game
-        </button>
-        <button
-          onClick={() => setConfirmAction('newGame')}
-          className="btn-secondary w-full"
-        >
-          New Game
-        </button>
-        <button
-          onClick={() => setConfirmAction('newMatch')}
-          className="btn-secondary w-full"
-        >
-          New Match
-        </button>
+        <Button variant="secondary" fullWidth onClick={() => setConfirmAction('reset')}>Reset Game</Button>
+        <Button variant="secondary" fullWidth onClick={() => setConfirmAction('newGame')}>New Game</Button>
+        <Button variant="secondary" fullWidth onClick={() => setConfirmAction('newMatch')}>New Match</Button>
       </div>
 
-      <ConfirmDialog
-        isOpen={!!confirmAction}
-        title={getConfirmTitle()}
-        message={getConfirmMessage()}
-        onConfirm={getConfirmHandler()}
-        onCancel={() => setConfirmAction(undefined)}
-        confirmLabel={getConfirmLabel()}
-      />
+      <Modal open={!!confirmAction} onClose={() => setConfirmAction(undefined)} title={getConfirmTitle()}>
+        <p className="text-sm text-text-secondary">{getConfirmMessage()}</p>
+        <Modal.Actions>
+          <Button variant="secondary" onClick={() => setConfirmAction(undefined)}>Cancel</Button>
+          <Button variant="danger" onClick={getConfirmHandler()}>{getConfirmLabel()}</Button>
+        </Modal.Actions>
+      </Modal>
 
-      <GameOverOverlay
-        isOpen={!!gameOverWinner}
-        winner={`${gameOverWinner} wins Game ${game}!`}
-        onConfirm={handleNextGame}
-        onCancel={() => setGameOverWinner(undefined)}
-      />
+      <Modal open={!!gameOverWinner} onClose={() => setGameOverWinner(undefined)}>
+        <div className="text-center">
+          <h3 className="text-2xl font-bold text-success mb-2">{gameOverWinner}</h3>
+          <p className="text-text-secondary mb-6">Start the next game?</p>
+          <Modal.Actions>
+            <Button variant="secondary" onClick={() => setGameOverWinner(undefined)}>Stay</Button>
+            <Button variant="primary" onClick={handleNextGame}>Next Game</Button>
+          </Modal.Actions>
+        </div>
+      </Modal>
 
-      <MatchOverOverlay
-        isOpen={!!matchOverWinner}
-        winner={`${matchOverWinner} wins the match!`}
-        onConfirm={handleNewMatch}
-      />
+      <Modal open={!!matchOverWinner} onClose={() => setMatchOverWinner(undefined)}>
+        <div className="text-center">
+          <h3 className="text-2xl font-bold text-success mb-2">{matchOverWinner}</h3>
+          <p className="text-text-secondary mb-6">Start a new match?</p>
+          <Button variant="primary" fullWidth onClick={handleNewMatch}>New Match</Button>
+        </div>
+      </Modal>
     </div>
   );
 }

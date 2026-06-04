@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import drills from '../data/drills.json';
 import WorkoutRunner from './workout-runner';
-import Modal from './modal';
+import { Button, FilterPills, Badge, Modal, EmptyState } from '@/components/ui';
 
 const CATEGORIES = ['all', 'volleys', 'dinks', 'serves', 'groundstrokes', 'footwork'];
 const DIFFICULTIES = ['all', 'beginner', 'intermediate', 'advanced'];
@@ -22,26 +22,16 @@ function DrillCard({ drill, onAddToWorkout, isInWorkout }) {
     <article className="card space-y-3">
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-lg font-semibold text-text-primary">{drill.name}</h3>
-        <span className={`text-xs font-medium uppercase tracking-wide ${difficultyColors[drill.difficulty]}`}>
-          {drill.difficulty}
-        </span>
+        <Badge variant={difficultyColors[drill.difficulty]}>{drill.difficulty}</Badge>
       </div>
       <p className="text-sm text-text-secondary">{drill.description}</p>
       <div className="flex items-center justify-between">
         <span className="text-xs text-text-tertiary">
           {formatDuration(drill.duration)} • {drill.steps?.length || 0} steps
         </span>
-        <button
-          onClick={() => onAddToWorkout(drill)}
-          disabled={isInWorkout}
-          className={`text-sm font-medium transition-colors ${
-            isInWorkout
-              ? 'text-text-tertiary cursor-not-allowed'
-              : 'text-accent hover:text-accent-hover'
-          }`}
-        >
+        <Button variant="ghost" size="sm" onClick={() => onAddToWorkout(drill)} disabled={isInWorkout}>
           {isInWorkout ? 'Added' : 'Add to Workout'}
-        </button>
+        </Button>
       </div>
     </article>
   );
@@ -75,47 +65,8 @@ export default function DrillLibrary() {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-2">
-            Category
-          </label>
-          <div className="flex gap-2 flex-wrap">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
-                  category === cat
-                    ? 'bg-accent text-white'
-                    : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-text-secondary mb-2">
-            Difficulty
-          </label>
-          <div className="flex gap-2 flex-wrap">
-            {DIFFICULTIES.map((diff) => (
-              <button
-                key={diff}
-                onClick={() => setDifficulty(diff)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
-                  difficulty === diff
-                    ? 'bg-accent text-white'
-                    : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
-                }`}
-              >
-                {diff}
-              </button>
-            ))}
-          </div>
-        </div>
+        <FilterPills options={CATEGORIES} value={category} onChange={setCategory} capitalize />
+        <FilterPills options={DIFFICULTIES} value={difficulty} onChange={setDifficulty} capitalize />
       </div>
 
       {workout.length > 0 && (
@@ -127,21 +78,15 @@ export default function DrillLibrary() {
             {workout.map((drill) => (
               <div key={drill.id} className="flex items-center justify-between text-sm">
                 <span className="text-text-secondary">{drill.name}</span>
-                <button
-                  onClick={() => removeFromWorkout(drill.id)}
-                  className="text-error hover:text-error/80 transition-colors"
-                >
+                <Button variant="ghost" size="sm" onClick={() => removeFromWorkout(drill.id)}>
                   Remove
-                </button>
+                </Button>
               </div>
             ))}
           </div>
-          <button
-            onClick={() => setIsRunningWorkout(true)}
-            className="btn-primary w-full mt-3"
-          >
+          <Button variant="primary" fullWidth onClick={() => setIsRunningWorkout(true)}>
             Start Workout ({workout.length} drills)
-          </button>
+          </Button>
         </div>
       )}
 
@@ -155,20 +100,12 @@ export default function DrillLibrary() {
           />
         ))}
         {filteredDrills.length === 0 && (
-          <p className="text-center text-text-tertiary py-8">No drills match your filters</p>
+          <EmptyState icon="search" title="No drills found" description="Try changing your filters" />
         )}
       </div>
 
-      <Modal
-        isOpen={isRunningWorkout}
-        onClose={() => setIsRunningWorkout(false)}
-        size="lg"
-        title="Workout"
-        closeOnBackdrop={false}
-      >
-        <div className="max-h-[60vh] overflow-y-auto">
-          <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
-        </div>
+      <Modal open={isRunningWorkout} onClose={() => setIsRunningWorkout(false)} title="Workout Runner">
+        <WorkoutRunner workout={workout} onExit={() => setIsRunningWorkout(false)} />
       </Modal>
     </div>
   );

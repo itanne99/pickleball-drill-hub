@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { Button, FilterPills } from '@/components/ui';
 
 const DURATIONS = [
   { label: '30s', value: 30 },
@@ -79,12 +80,7 @@ export default function DirectionTimer() {
         <div className="text-3xl font-mono text-text-secondary mb-12">
           {formatTime(timeLeft)}
         </div>
-        <button
-          onClick={stop}
-          className="btn-primary w-full max-w-xs"
-        >
-          Stop
-        </button>
+        <Button variant="primary" fullWidth onClick={stop}>Stop</Button>
       </div>
     );
   }
@@ -95,50 +91,17 @@ export default function DirectionTimer() {
         <label className="block text-sm font-medium text-text-secondary">
           Duration
         </label>
-        <div className="flex gap-2 flex-wrap">
-          {DURATIONS.map((d) => (
-            <button
-              key={d.value}
-              onClick={() => setDuration(d.value)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                duration === d.value
-                  ? 'bg-accent text-white'
-                  : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
-        </div>
+        <FilterPills options={DURATIONS.map(d => ({ label: d.label, value: d.value }))} value={duration} onChange={setDuration} />
       </div>
 
       <div className="space-y-4">
         <label className="block text-sm font-medium text-text-secondary">
           Switch Interval
         </label>
-        <div className="flex gap-2 flex-wrap">
-          {INTERVALS.map((item) => (
-            <button
-              key={item.value}
-              onClick={() => setIntervalMs(item.value)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                intervalMs === item.value
-                  ? 'bg-accent text-white'
-                  : 'bg-surface text-text-secondary border border-border hover:text-text-primary'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <FilterPills options={INTERVALS.map(item => ({ label: item.label, value: item.value }))} value={intervalMs} onChange={setIntervalMs} />
       </div>
 
-      <button
-        onClick={start}
-        className="btn-primary w-full"
-      >
-        Start
-      </button>
+      <Button variant="primary" fullWidth onClick={start}>Start</Button>
     </div>
   );
 }
