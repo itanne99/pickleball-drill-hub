@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Button, ProgressBar } from '@/components/ui';
 
 function formatTime(seconds) {
   if (seconds === undefined) return '--:--';
@@ -50,7 +51,7 @@ export default function WorkoutRunner({ workout, onExit }) {
     }, 1000);
 
     return () => clearInterval(timerReference.current);
-  }, [isRunning, currentDrillIndex, currentStepIndex, currentDrill, workout]);
+  }, [isRunning, currentDrillIndex, currentStepIndex, currentDrill, workout, currentStep]);
 
   const start = () => setIsRunning(true);
   const pause = () => setIsRunning(false);
@@ -75,9 +76,7 @@ export default function WorkoutRunner({ workout, onExit }) {
     return (
       <div className="text-center py-12">
         <p className="text-text-secondary mb-4">No drills in workout</p>
-        <button onClick={onExit} className="btn-primary">
-          Back to Library
-        </button>
+        <Button variant="primary" onClick={onExit}>Back to Library</Button>
       </div>
     );
   }
@@ -89,9 +88,7 @@ export default function WorkoutRunner({ workout, onExit }) {
         <p className="text-text-secondary">
           Great job finishing {workout.length} drills
         </p>
-        <button onClick={onExit} className="btn-primary">
-          Back to Library
-        </button>
+        <Button variant="primary" onClick={onExit}>Back to Library</Button>
       </div>
     );
   }
@@ -116,12 +113,8 @@ export default function WorkoutRunner({ workout, onExit }) {
           ))}
         </div>
         <div className="flex gap-3">
-          <button onClick={onExit} className="btn-secondary flex-1">
-            Cancel
-          </button>
-          <button onClick={start} className="btn-primary flex-1">
-            Start Workout
-          </button>
+          <Button variant="secondary" onClick={onExit}>Cancel</Button>
+          <Button variant="primary" onClick={start}>Start Workout</Button>
         </div>
       </div>
     );
@@ -147,31 +140,18 @@ export default function WorkoutRunner({ workout, onExit }) {
           <div className="text-6xl font-bold font-mono text-text-primary mb-4">
             {formatTime(timeLeft)}
           </div>
-          <div className="w-full bg-surface rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-accent h-full transition-transform duration-1000 ease-linear"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <ProgressBar value={progress} />
         </div>
       )}
 
       <div className="flex gap-3">
-        <button onClick={onExit} className="btn-secondary flex-1">
-          Exit
-        </button>
+        <Button variant="secondary" onClick={onExit}>Exit</Button>
         {isRunning ? (
-          <button onClick={pause} className="btn-secondary flex-1">
-            Pause
-          </button>
+          <Button variant="secondary" onClick={pause}>Pause</Button>
         ) : (
-          <button onClick={start} className="btn-primary flex-1">
-            Resume
-          </button>
+          <Button variant="primary" onClick={start}>Resume</Button>
         )}
-        <button onClick={skip} className="btn-secondary flex-1">
-          Skip
-        </button>
+        <Button variant="secondary" onClick={skip}>Skip</Button>
       </div>
     </div>
   );
