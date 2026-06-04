@@ -33,6 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# OpenCode config (contains API keys)
+opencode.jsonc
+
 # vercel
 .vercel
 
@@ -68,4 +71,12 @@ Thumbs.db
 
 # Added by ggshield
 .cache_ggshield
+
+# AI tooling (auto-generated, personal config)
+.claude/
+.opencode/
+docs/superpowers/
+
+# Logs
+*.log
 
